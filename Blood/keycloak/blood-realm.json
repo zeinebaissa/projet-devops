@@ -38,6 +38,16 @@
   },
   "clients": [
     {
+      "clientId": "blood-admin-cli",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "protocol": "openid-connect",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
       "clientId": "blood-front",
       "name": "BloodCare Angular",
       "enabled": true,
@@ -67,6 +77,19 @@
     }
   ],
   "users": [
+    {
+      "username": "service-account-blood-admin-cli",
+      "enabled": true,
+      "serviceAccountClientId": "blood-admin-cli",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm"
+        ]
+      }
+    },
     {
       "username": "admin@bloodcare.tn",
       "email": "admin@bloodcare.tn",
