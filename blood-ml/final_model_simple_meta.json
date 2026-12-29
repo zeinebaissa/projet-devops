@@ -1,0 +1,33 @@
+{
+  "model": "LogisticRegression",
+  "features": [
+    "days_since_last_donation",
+    "total_donations",
+    "months_since_first_donation",
+    "show_rate"
+  ],
+  "target": "availability (1 = Yes, 0 = No)",
+  "sklearn_version": "1.9.1",
+  "cv_5x5": {
+    "roc_auc": {
+      "mean": 0.6038068357159699,
+      "std": 0.029662794381525193
+    },
+    "accuracy": {
+      "mean": 0.5668,
+      "std": 0.02679104327942454
+    },
+    "precision": {
+      "mean": 0.5513175414971386,
+      "std": 0.025900579401790417
+    },
+    "recall": {
+      "mean": 0.6025036818851252,
+      "std": 0.0409910346672777
+    },
+    "f1": {
+      "mean": 0.5750128353454845,
+      "std": 0.02558025576471976
+    }
+  }
+}

@@ -1,0 +1,45 @@
+feature,importance
+numeric__months_since_first_donation,0.08872428906599644
+numeric__bmi,0.08428062812118134
+numeric__days_since_last_donation,0.07970515334567355
+numeric__height_cm,0.07649591848278488
+numeric__weight_kg,0.07555801037562382
+numeric__systolic_bp,0.07532193473168625
+numeric__pulse_rate,0.06936226306842584
+numeric__hemoglobin_g_dl,0.06928068305828039
+numeric__diastolic_bp,0.06860697670296523
+numeric__age,0.06743980148920457
+numeric__total_donations,0.05629205570378399
+categorical__blood_group_A+,0.013553855864808687
+categorical__blood_group_B+,0.011467340548361826
+categorical__city_Other,0.011033455747073064
+categorical__medications_Unknown,0.011020070181593072
+categorical__blood_group_O+,0.010321719134107142
+categorical__city_Amman,0.009880857260565206
+categorical__city_Irbid,0.009133346162358594
+categorical__city_Zarqa,0.008917931496145367
+categorical__gender_Female,0.006983291675343184
+categorical__blood_group_O-,0.006877145385681631
+categorical__medications_Lisinopril,0.0067990680163419965
+categorical__blood_group_AB+,0.006556524309544991
+categorical__gender_Male,0.005872404837827433
+categorical__blood_group_B-,0.005645579861247845
+categorical__medications_Aspirin,0.0053006378922317455
+"categorical__medications_Atorvastatin, Metformin",0.005261713416795884
+categorical__medications_Atorvastatin,0.004764182545099924
+"categorical__medications_Atorvastatin, Aspirin",0.004489467676137042
+categorical__city_Aqaba,0.0038686156755661123
+"categorical__medications_Atorvastatin, Lisinopril",0.003867583153128833
+"categorical__medications_Lisinopril, Metformin",0.003822331771352713
+categorical__blood_group_A-,0.003747145108195031
+categorical__medications_Metformin,0.0035810023638786974
+"categorical__medications_Metformin, Aspirin",0.0034744995118869667
+categorical__city_Madaba,0.0033899022016634097
+"categorical__medications_Aspirin, Metformin",0.003147231801277405
+"categorical__medications_Metformin, Lisinopril",0.002795588141075313
+"categorical__medications_Lisinopril, Atorvastatin",0.002780925616906709
+"categorical__medications_Aspirin, Lisinopril",0.0026307402731926377
+"categorical__medications_Metformin, Atorvastatin",0.0025102753000916392
+"categorical__medications_Lisinopril, Aspirin",0.0024297151853183803
+"categorical__medications_Aspirin, Atorvastatin",0.0017524007529437116
+categorical__city_Jerash,0.001255736986651631

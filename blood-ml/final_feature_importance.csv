@@ -1,0 +1,43 @@
+Feature,Importance
+num__months_since_first_donation,0.11629043361892959
+num__days_since_last_donation,0.11194213301864046
+num__bmi,0.09860656362750227
+num__age,0.08932630561658753
+num__systolic_bp,0.08749921692434628
+num__hemoglobin_g_dl,0.08504849463992875
+num__pulse_rate,0.07948590926244524
+num__diastolic_bp,0.07913102266754395
+num__total_donations,0.0751739329885826
+cat__blood_group_A+,0.015245008058700157
+cat__city_Irbid,0.012807922328823954
+cat__medications_Unknown,0.011959209212362208
+cat__city_Amman,0.011800070713265885
+cat__blood_group_O+,0.011438585741479896
+cat__blood_group_B+,0.011120634264508343
+cat__city_Other,0.010084628812867067
+cat__city_Zarqa,0.008459039894610687
+cat__gender_Male,0.006962118735637826
+cat__blood_group_O-,0.006765556934498032
+cat__medications_Lisinopril,0.006592946165137701
+cat__gender_Female,0.006237315560302159
+cat__blood_group_AB+,0.005189131198081145
+cat__medications_Aspirin,0.005046673754089252
+cat__blood_group_B-,0.00422014872386833
+cat__medications_Metformin,0.0041086240454359015
+cat__blood_group_A-,0.0038385755623567453
+cat__medications_Atorvastatin,0.0035698192734288166
+"cat__medications_Atorvastatin, Aspirin",0.0033749894580260282
+cat__city_Aqaba,0.003367870183120821
+"cat__medications_Atorvastatin, Metformin",0.0027661064847592466
+"cat__medications_Lisinopril, Aspirin",0.002763540011243237
+"cat__medications_Lisinopril, Metformin",0.0025484879640261366
+"cat__medications_Metformin, Lisinopril",0.002460324619697232
+cat__city_Madaba,0.00241993088241431
+"cat__medications_Metformin, Atorvastatin",0.0021164531486242144
+"cat__medications_Atorvastatin, Lisinopril",0.0019770479848375626
+"cat__medications_Lisinopril, Atorvastatin",0.0019504885171374522
+"cat__medications_Metformin, Aspirin",0.0019114139451691283
+"cat__medications_Aspirin, Lisinopril",0.0015768714254086901
+"cat__medications_Aspirin, Atorvastatin",0.001491966040136253
+"cat__medications_Aspirin, Metformin",0.0009000739137348584
+cat__city_Jerash,0.00042441407770406965

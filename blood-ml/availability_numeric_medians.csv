@@ -1,0 +1,3 @@
+availability,age,weight_kg,height_cm,systolic_bp,diastolic_bp,pulse_rate,bmi,hemoglobin_g_dl,months_since_first_donation,days_since_last_donation,total_donations,total_litres_donated,show_rate,avg_response_time_hours
+No,35.0,75.1,172.6,120.0,79.0,72.0,25.25,14.0,48.0,106.0,2.0,0.9,0.45,6.7
+Yes,35.0,76.1,173.2,120.0,79.0,72.0,25.29,14.0,57.0,78.0,3.0,1.35,0.51,5.5
