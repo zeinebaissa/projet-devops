@@ -38,6 +38,20 @@
   },
   "clients": [
     {
+      "clientId": "blood-tests",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ]
+    },
+    {
       "clientId": "blood-front",
       "name": "BloodCare Angular",
       "enabled": true,
