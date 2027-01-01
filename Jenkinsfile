@@ -9,7 +9,7 @@ def run(String cmd) {
 
 pipeline {
     agent any
-    
+
     triggers {
         githubPush()
     }
@@ -36,26 +36,26 @@ pipeline {
 
         stage('Build') {
             steps {
-                run 'mvn -B -DskipTests compile'
+                bat 'mvn -B -DskipTests compile'
             }
         }
 
         stage('Tests unitaires') {
             steps {
-                run 'mvn -B test'
+                bat 'mvn -B test'
             }
         }
 
         stage('Tests integration') {
             steps {
-                run 'mvn -B verify'
+                bat 'mvn -B verify'
             }
         }
 
         stage('Analyse SonarQube') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    run 'mvn -B sonar:sonar -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                    bat 'mvn -B sonar:sonar -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                 }
             }
         }
@@ -70,7 +70,7 @@ pipeline {
 
         stage('Package') {
             steps {
-                run 'mvn -B -DskipTests package'
+                bat 'mvn -B -DskipTests package'
             }
         }
 
@@ -90,7 +90,7 @@ pipeline {
                     }
                 }
 
-                run 'docker compose build app keycloak'
+                bat 'docker compose build app keycloak'
             }
         }
 
@@ -126,8 +126,8 @@ pipeline {
 
         stage('Deploiement') {
             steps {
-                run 'docker compose up -d'
-                run 'docker compose ps'
+                bat 'docker compose up -d'
+                bat 'docker compose ps'
             }
         }
 
@@ -140,7 +140,7 @@ pipeline {
                         passwordVariable: 'FT_PASSWORD'
                     )
                 ]) {
-                    run 'mvn -B -Pfunctional failsafe:integration-test failsafe:verify'
+                    bat 'mvn -B -Pfunctional failsafe:integration-test failsafe:verify'
                 }
             }
         }
