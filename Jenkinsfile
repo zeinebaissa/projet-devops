@@ -61,7 +61,7 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     dir('Blood') {
-                        bat 'mvn -B sonar:sonar -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                        bat 'mvn -B sonar:sonar -Dsonar.token=%SONAR_AUTH_TOKEN% -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     }
                 }
             }
