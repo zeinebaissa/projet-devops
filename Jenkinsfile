@@ -1,4 +1,3 @@
-
 def run(String cmd) {
     if (isUnix()) {
         sh cmd
@@ -10,11 +9,6 @@ def run(String cmd) {
 pipeline {
     agent any
 
-    options {
-        skipDefaultCheckout(true)
-        timestamps()
-    }
-
     triggers {
         githubPush()
     }
@@ -24,24 +18,21 @@ pipeline {
         DOCKER_USER = 'zeinebaissa'
         BASE_URL = 'http://localhost:8082'
         KEYCLOAK_URL = 'http://localhost:8181'
+        // Réutilisation du dépôt Maven entre les builds
         MAVEN_OPTS = '-Dmaven.repo.local=C:/Users/lenovo/.m2/repository'
     }
 
     stages {
 
-        // 1. CHECKOUT
         stage('Checkout') {
             steps {
                 checkout scm
-
                 script {
                     env.TAG = env.GIT_COMMIT.take(7)
-                    echo "Docker image tag: ${env.TAG}"
                 }
             }
         }
 
-        // 2. BUILD
         stage('Build') {
             steps {
                 dir('Blood') {
@@ -50,7 +41,6 @@ pipeline {
             }
         }
 
-        // 3. UNIT TESTS
         stage('Tests unitaires') {
             steps {
                 dir('Blood') {
@@ -59,7 +49,6 @@ pipeline {
             }
         }
 
-        // 4. INTEGRATION TESTS
         stage('Tests integration') {
             steps {
                 dir('Blood') {
@@ -68,22 +57,16 @@ pipeline {
             }
         }
 
-        // 5. SONARQUBE
         stage('Analyse SonarQube') {
             steps {
-                dir('Blood') {
-                    withSonarQubeEnv('SonarQube') {
-                        bat '''
-                            mvn -B sonar:sonar ^
-                            -Dsonar.projectKey=bloodcare ^
-                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-                        '''
+                withSonarQubeEnv('SonarQube') {
+                    dir('Blood') {
+                        bat 'mvn -B sonar:sonar -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     }
                 }
             }
         }
 
-        // 6. QUALITY GATE
         stage('Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
@@ -92,7 +75,6 @@ pipeline {
             }
         }
 
-        // 7. PACKAGE
         stage('Package') {
             steps {
                 dir('Blood') {
@@ -101,33 +83,17 @@ pipeline {
             }
         }
 
-        // 8. BUILD DOCKER IMAGES
         stage('Build des images') {
             steps {
-                withCredentials([
-                    file(
-                        credentialsId: 'env-file',
-                        variable: 'ENV_FILE'
-                    )
-                ]) {
+                withCredentials([file(credentialsId: 'env-file', variable: 'ENV_FILE')]) {
                     script {
-                        writeFile(
-                            file: '.env',
-                            text: readFile(env.ENV_FILE)
-                        )
+                        writeFile(file: '.env', text: readFile(env.ENV_FILE))
                     }
                 }
-
-                withEnv([
-                    "TAG=${env.TAG}",
-                    "DOCKER_USER=${env.DOCKER_USER}"
-                ]) {
-                    bat 'docker compose build app keycloak'
-                }
+                bat 'docker compose build app keycloak'
             }
         }
 
-        // 9. PUSH DOCKER HUB
         stage('Push Docker Hub') {
             steps {
                 withCredentials([
@@ -140,8 +106,7 @@ pipeline {
                     script {
                         if (isUnix()) {
                             sh '''
-                                echo "$DH_TOKEN" |
-                                docker login -u "$DH_USER" --password-stdin
+                                echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
                             '''
                         } else {
                             bat '''
@@ -151,29 +116,24 @@ pipeline {
                         }
 
                         run "docker tag ${env.IMAGE}:${env.TAG} ${env.IMAGE}:latest"
-
                         run "docker push ${env.IMAGE}:${env.TAG}"
-
                         run "docker push ${env.IMAGE}:latest"
                     }
                 }
             }
         }
 
-        // 10. DEPLOYMENT
         stage('Deploiement') {
             steps {
-                withEnv([
-                    "TAG=${env.TAG}",
-                    "DOCKER_USER=${env.DOCKER_USER}"
-                ]) {
-                    bat 'docker compose up -d'
-                    bat 'docker compose ps'
-                }
+                // SonarQube n'est pas redéployé
+                bat 'docker compose up -d db keycloak app'
+                bat 'docker compose ps'
+                // Attendre que Keycloak et l'application répondent
+                bat 'curl -f -s -o NUL --retry 30 --retry-delay 5 --retry-all-errors %KEYCLOAK_URL%/realms/blood'
+                bat 'curl -s -o NUL --retry 30 --retry-delay 5 --retry-all-errors %BASE_URL%'
             }
         }
 
-        // 11. FUNCTIONAL TESTS
         stage('Tests fonctionnels') {
             steps {
                 withCredentials([
@@ -184,33 +144,26 @@ pipeline {
                     )
                 ]) {
                     dir('Blood') {
-                        bat '''
-                            mvn -B -Pfunctional ^
-                            failsafe:integration-test ^
-                            failsafe:verify
-                        '''
+                        bat 'mvn -B -Pfunctional failsafe:integration-test failsafe:verify'
                     }
                 }
             }
         }
     }
 
-    // POST ACTIONS
     post {
         always {
             junit(
-                testResults: 'Blood/target/surefire-reports/TEST-*.xml, Blood/target/failsafe-reports/TEST-*.xml',
+                testResults: '**/target/surefire-reports/TEST-*.xml, **/target/failsafe-reports/TEST-*.xml',
                 allowEmptyResults: true
             )
-
             jacoco(
-                execPattern: 'Blood/target/jacoco.exec',
-                classPattern: 'Blood/target/classes',
-                sourcePattern: 'Blood/src/main/java'
+                execPattern: '**/target/jacoco.exec',
+                classPattern: '**/target/classes',
+                sourcePattern: '**/src/main/java'
             )
-
             archiveArtifacts(
-                artifacts: 'Blood/target/site/jacoco/**',
+                artifacts: '**/target/site/jacoco/**',
                 allowEmptyArchive: true
             )
         }
@@ -218,7 +171,11 @@ pipeline {
         cleanup {
             script {
                 if (fileExists('.env')) {
-                    bat 'del /F /Q .env'
+                    if (isUnix()) {
+                        sh 'rm -f .env'
+                    } else {
+                        bat 'del /F /Q .env'
+                    }
                 }
             }
         }
