@@ -36,7 +36,9 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'mvn -B -DskipTests compile'
+                dir('Blood') {
+                    bat 'mvn -B -DskipTests compile'
+                }
             }
         }
 
