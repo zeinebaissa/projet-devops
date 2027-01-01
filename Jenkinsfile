@@ -1,0 +1,177 @@
+
+def run(String cmd) {
+    if (isUnix()) {
+        sh cmd
+    } else {
+        bat cmd
+    }
+}
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE = 'zeinebaissa/bloodcare-backend'
+        DOCKER_USER = 'zeinebaissa'
+        BASE_URL = 'http://localhost:8082'
+        KEYCLOAK_URL = 'http://localhost:8181'
+        // Réutilisation du dépôt Maven entre les builds
+        MAVEN_OPTS = '-Dmaven.repo.local=C:/Users/lenovo/.m2/repository'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+
+                script {
+                    env.TAG = env.GIT_COMMIT.take(7)
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                run 'mvn -B -DskipTests compile'
+            }
+        }
+
+        stage('Tests unitaires') {
+            steps {
+                run 'mvn -B test'
+            }
+        }
+
+        stage('Tests integration') {
+            steps {
+                run 'mvn -B verify'
+            }
+        }
+
+        stage('Analyse SonarQube') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    run 'mvn -B sonar:sonar -Dsonar.projectKey=bloodcare -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                run 'mvn -B -DskipTests package'
+            }
+        }
+
+        stage('Build des images') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'env-file',
+                        variable: 'ENV_FILE'
+                    )
+                ]) {
+                    script {
+                        writeFile(
+                            file: '.env',
+                            text: readFile(env.ENV_FILE)
+                        )
+                    }
+                }
+
+                run 'docker compose build app keycloak'
+            }
+        }
+
+        stage('Push Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub',
+                        usernameVariable: 'DH_USER',
+                        passwordVariable: 'DH_TOKEN'
+                    )
+                ]) {
+                    script {
+                        if (isUnix()) {
+                            sh '''
+                                echo "$DH_TOKEN" |
+                                docker login -u "$DH_USER" --password-stdin
+                            '''
+                        } else {
+                            bat '''
+                                @echo off
+                                echo %DH_TOKEN%| docker login -u %DH_USER% --password-stdin
+                            '''
+                        }
+
+                        run "docker tag ${env.IMAGE}:${env.TAG} ${env.IMAGE}:latest"
+                        run "docker push ${env.IMAGE}:${env.TAG}"
+                        run "docker push ${env.IMAGE}:latest"
+                    }
+                }
+            }
+        }
+
+        stage('Deploiement') {
+            steps {
+                run 'docker compose up -d'
+                run 'docker compose ps'
+            }
+        }
+
+        stage('Tests fonctionnels') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'ft-account',
+                        usernameVariable: 'FT_USERNAME',
+                        passwordVariable: 'FT_PASSWORD'
+                    )
+                ]) {
+                    run 'mvn -B -Pfunctional failsafe:integration-test failsafe:verify'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit(
+                testResults: '**/target/surefire-reports/TEST-*.xml, **/target/failsafe-reports/TEST-*.xml',
+                allowEmptyResults: true
+            )
+
+            jacoco(
+                execPattern: '**/target/jacoco.exec',
+                classPattern: '**/target/classes',
+                sourcePattern: '**/src/main/java'
+            )
+
+            archiveArtifacts(
+                artifacts: '**/target/site/jacoco/**',
+                allowEmptyArchive: true
+            )
+        }
+
+        cleanup {
+            script {
+                if (fileExists('.env')) {
+                    if (isUnix()) {
+                        sh 'rm -f .env'
+                    } else {
+                        bat 'del /F /Q .env'
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,19 @@
+<div class="page-title">
+  <div><h1>Hôpitaux</h1><p>Établissements partenaires de la plateforme.</p></div>
+  <a class="btn btn-primary" routerLink="/dashboard/admin/utilisateurs" [queryParams]="{ nouveau: 1 }">+ Ajouter un compte</a>
+</div>
+
+<div class="card table-wrap">
+  @if (store.loading) { <p>Chargement…</p> }
+  @else if (store.hopitaux.length === 0) { <p class="muted">Aucun hôpital.</p> }
+  @else {
+    <table>
+      <thead><tr><th>Nom</th><th>Email</th><th>Ville</th><th>Type</th><th>Lits</th></tr></thead>
+      <tbody>
+        @for (h of store.hopitaux; track h.id) {
+          <tr><td><strong>{{h.nom}}</strong></td><td>{{h.email}}</td><td>{{h.ville ?? '—'}}</td><td>{{h.type ?? '—'}}</td><td>{{h.capaciteLits ?? '—'}}</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
