@@ -9,7 +9,10 @@ def run(String cmd) {
 
 pipeline {
     agent any
-
+    
+    triggers {
+        githubPush()
+    }
     environment {
         IMAGE = 'zeinebaissa/bloodcare-backend'
         DOCKER_USER = 'zeinebaissa'
